@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "local-server", "runtimeExecutable": "node", "runtimeArgs": ["tests/local-server.mjs"], "port": 54399 },
+    { "name": "app-local", "runtimeExecutable": "node", "runtimeArgs": ["scripts/web-local.mjs"], "port": 8099 }
+  ]
+}
