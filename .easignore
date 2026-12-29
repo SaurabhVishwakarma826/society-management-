@@ -1,0 +1,30 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+
+node_modules/
+.expo/
+
+dist/
+web-build/
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.tsbuildinfo
+/ios
+/android
+.metro-health-check*
+
+# Only for .easignore: not needed to build the app. When this file exists, Expo ignores .gitignore,
+# so everything private must be listed here too.
+/*.apk
+/.claude
+/docs
+/reports
+/research_notes
+/supabase
+/tests

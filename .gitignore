@@ -18,3 +18,10 @@ expo-env.d.ts
 /ios
 /android
 .metro-health-check*
+
+# Kept on this computer only: notes and tool settings that the project does not need
+/.claude/
+/reports/
+/research_notes/
+
+# My-Society.apk is not listed here on purpose, so that it goes to GitHub

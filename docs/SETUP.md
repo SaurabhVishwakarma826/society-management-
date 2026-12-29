@@ -8,7 +8,7 @@ Do part 1 first. It is enough to try the app on your phone. Parts 2 and 3 come b
 1. Open your project on [supabase.com](https://supabase.com/dashboard) and click **SQL Editor**.
 2. Open `supabase/migrations/0001_init.sql` on your computer, select everything and copy it.
 3. Paste it into the SQL Editor and click **Run**. You should see "Success".
-4. Run it only once. If you see an error, copy the message to Claude. Nothing is half-saved, because the file runs as one step.
+4. Run it only once. If you see an error, copy the message and ask the developer. Nothing is half-saved, because the file runs as one step.
 5. Do the same with `supabase/migrations/0002_approval_and_block.sql`, also only once. It adds committee approval and blocking.
 
 **B. Allow test sign-in**
@@ -79,11 +79,25 @@ Anyone who has the link can install the app, so share it only with testers.
 
 ## Part 3: Before real members use it
 
-1. In Supabase, turn the **Email** sign-in provider off, so only Google remains.
-2. Reset the database password that was shared in chat (**Database → Settings**), then delete the `SUPABASE_DB_PASSWORD` line from `.env`.
-3. Move Supabase to the Pro plan before any society keeps real accounts in the app. The free plan has no backups and pauses after a quiet week.
-4. Ask a local lawyer about event collections and showing names of unpaid homes.
-5. Ask a native speaker to read the Hindi and Marathi words.
+**A. Turn off test sign-in**
+
+In Supabase, go to **Authentication → Sign In / Providers → Email**, turn it off and save. Only Google remains.
+
+**B. Clear the test data (once, and it cannot be undone)**
+
+This deletes every society, member, money record and account, including your own Google account in this app. Afterwards, sign in with Google again and make your real society. Never do this after real members have joined.
+
+1. Sign out of the app on every phone you tested with.
+2. In Supabase, open **Storage → proofs** and delete the folders inside it. Keep the `proofs` bucket itself. Skip this if it is empty.
+3. Open **SQL Editor**, paste all of `supabase/cleanup/1_show_everything.sql` and click **Run**. Check that the list holds only test data, and note the number in the **ACCOUNTS** row.
+4. Paste all of `supabase/cleanup/2_clear_everything.sql` into a new query. Change `-1` to that number and click **Run**. Supabase may warn that the query is destructive; that is expected.
+5. The result should show `accounts_left` 0, `societies_left` 0 and `photos_left` 0. If you see "Nothing was deleted", run step 3 again and use the new number.
+
+**C. The rest**
+1. Set a new database password (**Database → Settings**). The app does not need it, so do not keep it in `.env`.
+2. Move Supabase to the Pro plan before any society keeps real accounts in the app. The free plan has no backups and pauses after a quiet week.
+3. Ask a local lawyer about event collections and showing names of unpaid homes.
+4. Ask a native speaker to read the Hindi and Marathi words.
 
 ## For developers
 

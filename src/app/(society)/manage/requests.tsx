@@ -16,9 +16,10 @@ function Requests() {
   const load = useLoad(`requests:${id}`, async () => { const [requests, members, blocked] = await Promise.all([api.listJoinRequests(id), api.listMembers(id), api.listBlocked(id)]); return { requests, members, blocked }; });
   const act = useAction();
   const [ask, setAsk] = useState<{ r: JoinRequest; yes: boolean } | null>(null);
-  // The words stay while the question fades out, so an approval never flashes "Reject".
+  // The words stay while a question fades out, so an approval never flashes "Reject" and a name never goes blank.
   const [open, setOpen] = useState(false);
   const [back, setBack] = useState<BlockedPerson | null>(null);
+  const [backOpen, setBackOpen] = useState(false);
   async function decide() {
     if (!ask) return;
     const ok = await act.run(() => api.decideJoinRequest(ask.r.id, ask.yes));
@@ -59,13 +60,13 @@ function Requests() {
             <Txt bold>{b.full_name}</Txt>
             <Txt>{t('flat', { flat: b.flat_label })}</Txt>
             {b.by_name && <Txt muted>{t('requests.blockedBy', { name: b.by_name, date: day(b.created_at, lang) })}</Txt>}
-            <Button testID={`unblock-${b.full_name}`} kind="soft" icon="account-check" title={t('requests.unblock')} onPress={() => setBack(b)} />
+            <Button testID={`unblock-${b.full_name}`} kind="soft" icon="account-check" title={t('requests.unblock')} onPress={() => { setBack(b); setBackOpen(true); }} />
           </Card>
         ))}
         </>)}
       </Loaded>
-      <Confirm visible={!!back} title={t('requests.unblockTitle', { name: back?.full_name ?? '' })} body={t('requests.unblockBody')} yes={t('requests.unblockYes')} busy={act.busy}
-        onYes={async () => { if (back && await act.run(() => api.unblockMember(back.id))) { setBack(null); await load.reload(); } }} onNo={() => { setBack(null); act.clear(); }}>
+      <Confirm visible={backOpen} title={t('requests.unblockTitle', { name: back?.full_name ?? '' })} body={t('requests.unblockBody')} yes={t('requests.unblockYes')} busy={act.busy}
+        onYes={async () => { if (back && await act.run(() => api.unblockMember(back.id))) { setBackOpen(false); await load.reload(); } }} onNo={() => { setBackOpen(false); act.clear(); }}>
         <ErrorNote error={act.error} />
       </Confirm>
       <Confirm visible={open} danger={!ask?.yes} title={words ? t(!ask.yes ? 'requests.rejectTitle' : ask.r.via_code ? 'requests.codeTitle' : 'requests.approveTitle', words) : ''} body={ask?.r.via_code ? t(ask.yes ? 'requests.codeBody' : 'requests.codeRejectBody', { name: ask.r.full_name }) : t(ask?.yes ? 'requests.approveBody' : 'requests.rejectBody')}
